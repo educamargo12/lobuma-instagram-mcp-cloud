@@ -24,7 +24,7 @@ API_BASE = "https://graph.instagram.com/v25.0"
 
 
 def _get_token() -> str:
-    token = os.environ.get("INSTAGRAM_ACCESS_TOKEN")
+    token = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "").strip()
 
     if not token:
         raise RuntimeError(
