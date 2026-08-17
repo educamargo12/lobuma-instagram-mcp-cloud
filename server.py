@@ -12,6 +12,7 @@ import uuid
 import hmac
 import uvicorn
 
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import JSONResponse
 from pathlib import Path
 
@@ -698,12 +699,28 @@ class BearerAuthMiddleware:
 
         await self.app(scope, receive, send)
 
+transport_security = TransportSecuritySettings(
+    enable_dns_rebinding_protection=True,
+    allowed_hosts=[
+        "lobuma-instagram-mcp-cloud-production.up.railway.app",
+        "lobuma-instagram-mcp-cloud-production.up.railway.app:*",
+        "127.0.0.1:*",
+        "localhost:*",
+    ],
+    allowed_origins=[
+        "https://lobuma-instagram-mcp-cloud-production.up.railway.app",
+        "https://lobuma-instagram-mcp-cloud-production.up.railway.app:*",
+        "http://127.0.0.1:*",
+        "http://localhost:*",
+    ],
+)
 
 mcp_http_app = mcp.streamable_http_app(
     json_response=True,
     stateless_http=True,
     streamable_http_path="/mcp",
-    host="127.0.0.1",
+    host="0.0.0.0",
+    transport_security=transport_security,
 )
 
 app = BearerAuthMiddleware(mcp_http_app)
